@@ -1,15 +1,13 @@
 # Daychain
 
-Daychain installs Roblox command-line tools from public GitHub releases.
-Each project keeps its own versions in `daychain.toml` and executables in
-`.daychain/bin`. Two projects can use different Rojo versions in the same shell.
+Daychain is an [Roblox](www.roblox.com) ˡⁱᵍʰᵗʷᵉⁱᵍʰᵗ toolchain manager.
 
 ## Get started
 
-With a recent stable Rust toolchain, run this from the Daychain source directory.
+Make sure you have a stable rust install.
 
 ```sh
-cargo install --path . --locked
+cargo install daychain
 ```
 
 In your Roblox project, create a manifest and install your first tools.
@@ -21,9 +19,6 @@ daychain add UpliftGames/wally@v0.3.2
 daychain run rojo --version
 daychain run wally install
 ```
-
-Commit `daychain.toml` and add `.daychain/` to your project's `.gitignore`.
-On another machine or in CI, run `daychain install` after checkout.
 
 ## Configuration
 
@@ -56,28 +51,6 @@ Use `remove` to clean up a tool before deleting its entry manually.
 Updates are saved one tool at a time. Review the manifest diff before committing.
 For tags beginning with a digit, Daychain tries the exact tag first and then
 a leading `v` if GitHub returns 404.
-
-## Release support and trust
-
-Daychain recognizes Windows, Linux and macOS release names, including x64
-and ARM64 variants. It reads ZIP and tar.gz archives and standalone Windows
-EXEs. An archive must contain a single usable executable named after the
-repository, ignoring case and adding `.exe` on Windows. Only that executable
-is copied. Tools requiring companion files need a different installer.
-
-Daychain skips debug, symbols and light variants. When the platform is
-ambiguous, it reports available filenames. An asset without an architecture
-label is assumed compatible. Downloads are limited to 128 MiB and extracted
-executables to 256 MiB.
-
-Only use trusted projects and publishers. Daychain checks GitHub's SHA-256
-digest when provided and records a local hash to detect missing or changed
-binaries. A release tag can be moved by its publisher. Local receipts are
-not publisher signatures. Review the manifest before installing or running tools.
-
-For higher API rate limits, set `GITHUB_TOKEN` in the environment.
-Daychain only attaches it to GitHub API requests. As with other shell commands,
-tools you run inherit your environment.
 
 ## Development
 
