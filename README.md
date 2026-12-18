@@ -35,7 +35,7 @@ You can edit the file directly and run `daychain install`. See the
 Daychain looks for the nearest manifest starting in the working directory
 and walking up through parent directories. Tools run in your current directory.
 
-| Command | Effect |
+| Commands | Effect |
 | --- | --- |
 | `daychain init` | Create an empty manifest without overwriting an existing one |
 | `daychain add owner/repo` | Install GitHub's latest stable release and save its tag |
@@ -44,7 +44,6 @@ and walking up through parent directories. Tools run in your current directory.
 | `daychain update [name]` | Replace one or all pins with GitHub's latest stable tags |
 | `daychain list` | Show pins and check local binaries offline |
 | `daychain which rojo` | Print the installed path for editor settings |
-| `daychain run rojo serve` | Forward arguments, terminal streams and the tool's exit code |
 | `daychain remove rojo` | Delete the managed executable, local receipt and manifest entry |
 
 Use `remove` to clean up a tool before deleting its entry manually.
