@@ -22,8 +22,6 @@ daychain run wally install
 
 ## Configuration
 
-Each key is the local command name. Each value pins a GitHub release tag.
-
 ```toml
 [tools]
 rojo = "rojo-rbx/rojo@v7.8.0"
