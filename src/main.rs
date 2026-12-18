@@ -1,14 +1,12 @@
 mod config;
 mod github;
 mod install;
+mod shim;
 
 use anyhow::{Context, Result, ensure};
 use clap::{Parser, Subcommand};
 use config::{Project, Tool};
-use std::{
-    ffi::OsString,
-    process::{self, Command},
-};
+use std::ffi::OsString;
 
 #[derive(Parser)]
 #[command(
@@ -55,6 +53,7 @@ enum Action {
 }
 
 fn main() -> Result<()> {
+    shim::dispatch()?;
     let action = Cli::parse().action;
     if matches!(action, Action::Init) {
         return Project::init();
@@ -83,13 +82,12 @@ fn main() -> Result<()> {
                 )
             };
             project.set(&tool)?;
-            project.installation(&tool).install(&tool, release, false)?;
+            project.install(&tool, release, false)?;
             project.save()?;
         }
         Action::Install { name, force } => {
             for tool in select(name)? {
                 project
-                    .installation(&tool)
                     .install(&tool, None, force)
                     .with_context(|| format!("installing {}", tool.name))?;
             }
@@ -98,9 +96,7 @@ fn main() -> Result<()> {
             for old in select(name)? {
                 let release = github::latest(&old.repo)?;
                 let tool = Tool::parse(&old.name, &format!("{}@{}", old.repo, release.tag_name))?;
-                project
-                    .installation(&tool)
-                    .install(&tool, Some(release), false)?;
+                project.install(&tool, Some(release), false)?;
                 project.set(&tool)?;
                 project.save()?;
             }
@@ -134,11 +130,7 @@ fn main() -> Result<()> {
                 "run daychain install {name} first"
             );
             if let Action::Run { args, .. } = action {
-                let status = Command::new(installed.path)
-                    .args(args)
-                    .status()
-                    .context("failed to start tool")?;
-                process::exit(status.code().unwrap_or(1));
+                return shim::execute(&installed.path, args);
             }
             println!("{}", installed.path.display());
         }

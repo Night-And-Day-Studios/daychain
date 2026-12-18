@@ -58,6 +58,11 @@ pub struct Install {
 }
 
 impl Project {
+    pub fn install(&self, tool: &Tool, release: Option<Release>, force: bool) -> Result<()> {
+        let state = self.installation(tool).install(tool, release, force)?;
+        crate::shim::register(self, tool, &state)
+    }
+
     pub fn installation(&self, tool: &Tool) -> Install {
         let dir = self.root.join(".daychain");
         Install {
@@ -75,15 +80,21 @@ fn receipt(tool: &Tool, path: &Path) -> Result<String> {
 
 impl Install {
     pub fn current(&self, tool: &Tool) -> Result<bool> {
-        Ok(self.path.is_file()
-            && self.receipt.is_file()
-            && fs::read_to_string(&self.receipt)? == receipt(tool, &self.path)?)
+        Ok(self.verified_state(tool)?.is_some())
     }
 
-    pub fn install(&self, tool: &Tool, release: Option<Release>, force: bool) -> Result<()> {
-        if !force && self.current(tool)? {
+    pub fn verified_state(&self, tool: &Tool) -> Result<Option<String>> {
+        if !self.path.is_file() || !self.receipt.is_file() {
+            return Ok(None);
+        }
+        let state = receipt(tool, &self.path)?;
+        Ok((fs::read_to_string(&self.receipt)? == state).then_some(state))
+    }
+
+    fn install(&self, tool: &Tool, release: Option<Release>, force: bool) -> Result<String> {
+        if !force && let Some(state) = self.verified_state(tool)? {
             println!("Ready {} ({})", tool.name, tool.spec());
-            return Ok(());
+            return Ok(state);
         }
         ensure!(
             !self.path.try_exists()? || self.receipt.is_file(),
@@ -111,7 +122,7 @@ impl Install {
             .with_context(|| format!("cannot replace {}", self.path.display()))?;
         atomic_write(&self.receipt, state.as_bytes())?;
         println!("Installed {} ({})", tool.name, tool.spec());
-        Ok(())
+        Ok(state)
     }
 
     pub fn remove(&self) -> Result<()> {

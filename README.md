@@ -16,9 +16,20 @@ In your Roblox project, create a manifest and install your first tools.
 daychain init
 daychain add rojo-rbx/rojo
 daychain add UpliftGames/wally@v0.3.2
-daychain run rojo --version
-daychain run wally install
+rojo --version
+wally install
 ```
+
+Already using Daychain 0.1? Run `daychain install` once in each existing project
+after upgrading. Daychain creates launchers alongside `daychain` in Cargo's
+bin directory. Keep that directory first on your PATH if another manager
+provides the same commands.
+
+Each launcher uses the nearest project's pin and passes arguments directly
+to the installed tool. If that project has no matching pin, the launcher
+looks for another executable on PATH. Removing a pin leaves the shared
+launcher available for other projects. You can still use `daychain run rojo`
+to select Daychain explicitly.
 
 ## Configuration
 

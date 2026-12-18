@@ -17,6 +17,10 @@ pub struct Tool {
 
 impl Tool {
     pub fn validate_source(name: &str, repo: &str) -> Result<()> {
+        ensure!(
+            !name.eq_ignore_ascii_case("daychain"),
+            "daychain is reserved for the manager"
+        );
         let (owner, project) = repo.split_once('/').context("expected owner/repo")?;
         for part in [owner, project, name] {
             ensure!(
@@ -79,12 +83,18 @@ impl Project {
     }
 
     pub fn open() -> Result<Self> {
+        Self::find()?.context("no daychain.toml found. Run daychain init first")
+    }
+
+    pub fn find() -> Result<Option<Self>> {
         let cwd = env::current_dir()?;
-        let root = cwd
+        let Some(root) = cwd
             .ancestors()
             .find(|p| p.join(FILE).is_file())
-            .context("no daychain.toml found. Run daychain init first")?
-            .to_owned();
+            .map(Path::to_owned)
+        else {
+            return Ok(None);
+        };
         let doc = fs::read_to_string(root.join(FILE))?.parse::<DocumentMut>()?;
         ensure!(
             doc.get("tools").is_some_and(|v| v.is_table()),
@@ -92,7 +102,7 @@ impl Project {
         );
         let project = Self { root, doc };
         project.tools()?;
-        Ok(project)
+        Ok(Some(project))
     }
 
     pub fn tools(&self) -> Result<Vec<Tool>> {
